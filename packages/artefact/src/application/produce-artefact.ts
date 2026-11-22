@@ -164,10 +164,15 @@ export function createArtefactProducer(dependencies: ProducerDependencies): Arte
           },
         };
       } catch (error) {
-        return {
-          ok: false,
-          refusal: { kind: "production-failed", detail: error instanceof Error ? error.message : String(error) },
-        };
+        // Error conversion can itself throw for values supplied by injected ports.
+        let detail = "Unable to describe production failure";
+        try {
+          const reported = error instanceof Error ? error.message : String(error);
+          if (typeof reported === "string") detail = reported;
+        } catch {
+          // Keep the fallback so the failure still returns as a refusal.
+        }
+        return { ok: false, refusal: { kind: "production-failed", detail } };
       }
     },
 
