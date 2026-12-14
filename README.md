@@ -58,10 +58,7 @@ camera, browser accessibility, arbitrary image decoding, animation/customisation
 safety or production acceptance. This package is not a deployed service and
 does not replace the separate capability modules.
 
-[Archived SVG output qualification](docs/archive/qualification/svg-output-633f023.md)
-records the selected source, final files, independent decoding results and
-optional reproduction tools. These tools are separate from the product's
-runtime and core source checks.
+Independent SVG decoding tools are separate from the runtime and core source checks.
 
 ## Development
 
