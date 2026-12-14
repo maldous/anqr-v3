@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "repository": "maldous/anqr-v3",
+  "role": "anqr",
+  "policy": "2.0.1",
+  "boundary": "Use the pinned project toolchain and contract checks. Keep product evidence separate from runtime readiness.",
+  "guides": {
+    "documentation-map": "docs/documentation-map.md",
+    "agent-capabilities": "docs/agent-capabilities.md"
+  }
+}

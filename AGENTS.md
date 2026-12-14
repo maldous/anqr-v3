@@ -41,3 +41,8 @@ brief and QR contracts. Verify Context7, language/format/security guidance and
 Cloudflare/Netlify capabilities only when relevant to the task. Record precise
 availability gaps without adding universal release gates or runtime dependencies.
 Keep current writer/publisher custody and accepted check receipts intact.
+
+## Documentation lookup
+
+Use the [instruction and decision index](docs/agents/index.md) for scoped references.
+All applicable project requirements and holds remain in force.
