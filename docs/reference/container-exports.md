@@ -87,7 +87,7 @@ authenticated or independently validated by choosing a container.
 The accepted [adapter-test source](../../packages/artefact/tests/adapters.test.ts)
 contains existing format/header, validation, palette/alpha/delay, LZW and
 determinism cases. The separate
-[historical SVG output evidence](../validation/svg-output-633f023/README.md)
+[archived SVG output evidence](../archive/qualification/svg-output-633f023.md)
 records independent final-file observations for its selected cases only.
 Neither is a new execution result from writing this reference, and neither
 qualifies all animations, malformed frames or delivery environments.

@@ -89,7 +89,7 @@ The application re-exports `SuppliedValues`, `ArtefactSpecification`,
 rather than silently changing a requested setting.
 
 | Input | Current choices and default |
-|---|---|
+| --- | --- |
 | `payload` | Nonempty string; exact text is preserved. Capacity depends on encoding, version and ECC. |
 | `errorCorrectionLevel` | Required: `L`, `M`, `Q` or `H`. |
 | `outputFormat` | Required: `svg`, `png` or `gif`. The injected container must match. |
@@ -148,7 +148,7 @@ not independent decoding of the final exported file or a camera measurement.
 `damageMarginCodewords` is derived from the selected ECC block layout; it is not
 an observed tolerance for arbitrary damage, logos or customisation.
 
-The [selected SVG output evidence](../../docs/validation/svg-output-633f023/README.md)
+The [selected SVG output evidence](../../docs/archive/qualification/svg-output-633f023.md)
 separately records final files and independent decoding for its stated source
 and payload/ECC matrix. Preserve that historical evidence and its limitations.
 It does not qualify every adapter, device, browser or arbitrary image.
