@@ -58,7 +58,7 @@ camera, browser accessibility, arbitrary image decoding, animation/customisation
 safety or production acceptance. This package is not a deployed service and
 does not replace the separate capability modules.
 
-[SVG output qualification](docs/validation/svg-output-633f023/README.md)
+[Archived SVG output qualification](docs/archive/qualification/svg-output-633f023.md)
 records the selected source, final files, independent decoding results and
 optional reproduction tools. These tools are separate from the product's
 runtime and core source checks.
@@ -75,4 +75,4 @@ npm run test:conformance
 
 Use the pinned Node/npm versions and locked installation in [`docs/toolchain.md`](docs/toolchain.md). See [`package.json`](package.json) for the exact commands and [`tsconfig.json`](tsconfig.json) for compiler settings. These source checks use this checkout and its locked development dependencies, with no sibling project checkout or running service required.
 
-This checkout provides capability source and conformance tests, with no application build, start or deployment command. It is not a standalone deployment of the ANQR web application. The current development source is this repository's `develop` branch for the capability modules and selected in-process artifact package. [Source selection](docs/source-selection.md) records that settled scope, the retained-history boundaries and the no-transfer decision; it does not grant new redistribution rights or adopt the historical application. Source checks do not establish working browser/API/MCP journeys or staging/production readiness.
+This checkout provides capability source and conformance tests, with no application build, start or deployment command. It is not a standalone deployment of the ANQR web application. The current development source is this repository's `develop` branch for the capability modules and selected in-process artifact package. [Source selection](docs/source-selection.md) records the active scope and rights boundary. Source checks do not establish working browser/API/MCP journeys or staging/production readiness.

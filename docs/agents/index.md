@@ -6,11 +6,11 @@ Use the pinned project toolchain and contract checks. Keep product evidence sepa
 
 Read the root instructions and applicable nested instructions before acting.
 Current owners, holds and project checks remain in force. Use native Linear for live UIF work.
-Decision excerpts are for discovery only. Read the full record for scope, exceptions and adoption.
+Use the linked sources for scope, exceptions and approval requirements.
 
 ## Start here
 
 - [ANQR product development](../../AGENTS.md) — read first
 - [ANQR V3](../../README.md) — orientation
-- [Documentation inventory and dispositions](../../docs/documentation-map.md) — consult for scope
+- [Documentation map](../../docs/documentation-map.md) — consult for scope
 - [Agent capability routing](../../docs/agent-capabilities.md) — consult for scope

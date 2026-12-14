@@ -33,7 +33,6 @@ host admission in that environment. ANQR's source, toolchain, product checks
 and acceptance remain governed by this repository and require no UIF
 installation.
 
-
 ## Task-specific guidance and capability discovery
 
 Use [agent capability routing](docs/agent-capabilities.md) for repository
