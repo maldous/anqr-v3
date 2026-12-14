@@ -148,10 +148,8 @@ not independent decoding of the final exported file or a camera measurement.
 `damageMarginCodewords` is derived from the selected ECC block layout; it is not
 an observed tolerance for arbitrary damage, logos or customisation.
 
-The [selected SVG output evidence](../../docs/archive/qualification/svg-output-633f023.md)
-separately records final files and independent decoding for its stated source
-and payload/ECC matrix. Preserve that historical evidence and its limitations.
-It does not qualify every adapter, device, browser or arbitrary image.
+Verify final SVG output with an independent decoder for the selected source,
+payload and ECC matrix. Limit conclusions to the adapters and devices exercised.
 
 ## Source checks
 

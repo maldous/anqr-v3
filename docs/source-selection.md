@@ -13,5 +13,4 @@ notices, revision, destination and current consumer before selection.
 
 Use [toolchain](toolchain.md) for supported checks and the package guide for its
 interface. A source check does not establish a deployed application, browser,
-camera, API, MCP or production journey. Earlier source relationships are retained
-once in [source-selection provenance](archive/source-selection-provenance.md).
+camera, API, MCP or production journey.
