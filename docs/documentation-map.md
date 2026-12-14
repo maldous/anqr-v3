@@ -28,3 +28,18 @@ Documentation changes must retain these boundaries, link to the source contract
 rather than reproduce it, and update this map when a current entry point changes.
 Revision-bound historical evidence is retained once in the
 [archive](archive/README.md).
+
+## Active obligations
+
+The following existing issue-bound constraints remain applicable until their
+responsible owner replaces or closes them through native Linear. They are kept
+here as current operating constraints, not as retrospective evidence.
+
+| Scope | Existing record | Current constraint |
+| --- | --- | --- |
+| Source selection and broader product acceptance | [UIF-215](https://linear.app/maldous/issue/UIF-215), [UIF-205](https://linear.app/maldous/issue/UIF-205) | Do not extend this repository's selected source into a whole-product selection or acceptance claim. |
+| Reputation assessment | [UIF-209](https://linear.app/maldous/issue/UIF-209), [UIF-210](https://linear.app/maldous/issue/UIF-210) | Keep the offline contract separate from any provider, network or safety assertion. |
+| Presentation and publication | [UIF-262](https://linear.app/maldous/issue/UIF-262), [UIF-270](https://linear.app/maldous/issue/UIF-270) | Do not infer a browser journey, release readiness, provider binding or publisher authority from repository source. |
+| Retained source custody | [UIF-250](https://linear.app/maldous/issue/UIF-250) | Do not reconstruct, substitute or retransmit withheld material. |
+
+Reconcile the current issue state, owner and acceptance before dependent work.
