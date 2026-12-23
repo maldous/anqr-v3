@@ -375,6 +375,29 @@ export function validateCapabilitiesAgainstConfig(
           message: `Advertised parameter '${ap.name}' does not match served parameter.`
         };
       }
+
+      /* NEW CHECK FOR MISMATCHED MIN/MAX */
+      if ((ap.min !== undefined || ep.min !== undefined) && ap.min !== ep.min) {
+        return {
+          success: false,
+          aligned: false,
+          field: `tools[${i}].parameters[${j}].min`,
+          advertised: String(ap.min),
+          enforced: String(ep.min),
+          message: `Advertised parameter '${ap.name}' min ${ap.min} does not match enforced min ${ep.min}.`
+        };
+      }
+
+      if ((ap.max !== undefined || ep.max !== undefined) && ap.max !== ep.max) {
+        return {
+          success: false,
+          aligned: false,
+          field: `tools[${i}].parameters[${j}].max`,
+          advertised: String(ap.max),
+          enforced: String(ep.max),
+          message: `Advertised parameter '${ap.name}' max ${ap.max} does not match enforced max ${ep.max}.`
+        };
+      }
     }
   }
 

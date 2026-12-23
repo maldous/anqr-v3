@@ -133,6 +133,36 @@ test("mcpdeliveryreadinessmodel", () => {
   }
 });
 
+test("MCP capability alignment compares individual tool parameter bounds", () => {
+  const config = capability.createDefaultConfig();
+  const caps = capability.createDefaultConfig().capabilities;
+  const base = capability.validateCapabilitiesAgainstConfig(caps, config);
+  assert.equal(base.success, true);
+  if (base.success) assert.equal(base.aligned, true);
+
+
+  for (const bound of ["min", "max"] as const) {
+    const advertised: capability.CapabilitiesResource = {
+      ...caps,
+      tools: caps.tools.map(tool => tool.name === capability.ADVANCED_TOOL_NAME ? {
+        ...tool,
+        parameters: tool.parameters.map(param => param.name === "size" ? {
+          ...param,
+          [bound]: param[bound]! + 1
+        } : param)
+      } : tool)
+    };
+    assert.equal(advertised.sizeRange, caps.sizeRange);
+    assert.equal(advertised.marginRange, caps.marginRange);
+    const result = capability.validateCapabilitiesAgainstConfig(advertised, config);
+    assert.equal(result.success, false, `mismatched ${bound}`);
+    if (!result.success) {
+      assert.equal(result.aligned, false);
+      assert.match(result.field, /^tools\[1\]\.parameters\[2\]/);
+    }
+  }
+});
+
 test("mcpdeliveryvalidation", () => {
   const config = capability.createDefaultConfig();
   const basicTool = config.capabilities.tools.find(
