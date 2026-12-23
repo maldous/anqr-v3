@@ -582,3 +582,124 @@ test('qrdecodingrequiresordereduniquecorechunks', async () => {
   // Multiple consecutive IDAT chunks remain supported, including zero-length ones.
   assert.deepStrictEqual(capability.decode(image(ihdr, palette, idat, pngChunk('IDAT', Buffer.alloc(0)), end)), capability.decode(wellFormed));
 });
+
+function readPngChunkType(bytes: Uint8Array, offset: number): string {
+  return String.fromCharCode(bytes[offset + 4], bytes[offset + 5], bytes[offset + 6], bytes[offset + 7]);
+}
+
+function reversePngFilters(inflated: Uint8Array, width: number, height: number, bitsPerPixel: number): Uint8Array {
+  const rowBytes = Math.ceil((width * bitsPerPixel) / 8);
+  const filterBytesPerPixel = Math.max(1, Math.ceil(bitsPerPixel / 8));
+  const raw = new Uint8Array(rowBytes * height);
+  let sourceOffset = 0;
+
+  for (let y = 0; y < height; y++) {
+    const filter = inflated[sourceOffset++];
+    const rowOffset = y * rowBytes;
+    const previousRowOffset = rowOffset - rowBytes;
+    for (let x = 0; x < rowBytes; x++) {
+      const encoded = inflated[sourceOffset++];
+      const left = x >= filterBytesPerPixel ? raw[rowOffset + x - filterBytesPerPixel] : 0;
+      const above = y > 0 ? raw[previousRowOffset + x] : 0;
+      const upperLeft = y > 0 && x >= filterBytesPerPixel ? raw[previousRowOffset + x - filterBytesPerPixel] : 0;
+      let predictor = 0;
+      if (filter === 1) predictor = left;
+      else if (filter === 2) predictor = above;
+      else if (filter === 3) predictor = Math.floor((left + above) / 2);
+      else if (filter === 4) {
+        const estimate = left + above - upperLeft;
+        const leftDistance = Math.abs(estimate - left);
+        const aboveDistance = Math.abs(estimate - above);
+        const upperLeftDistance = Math.abs(estimate - upperLeft);
+        predictor = leftDistance <= aboveDistance && leftDistance <= upperLeftDistance
+          ? left
+          : aboveDistance <= upperLeftDistance ? above : upperLeft;
+      } else if (filter !== 0) {
+        throw new Error(`unsupported filter in fixture: ${filter}`);
+      }
+      raw[rowOffset + x] = (encoded + predictor) & 0xff;
+    }
+  }
+
+  return raw;
+}
+
+function unpackIndexedPngFixture(bytes: Uint8Array, inflateSync: (data: Uint8Array) => Buffer): {
+  readonly width: number;
+  readonly height: number;
+  readonly pixels: Uint8Array;
+} {
+  let offset = 8;
+  let width = 0;
+  let height = 0;
+  let bitDepth = 0;
+  const idatParts: Uint8Array[] = [];
+  while (offset + 12 <= bytes.length) {
+    const length = Buffer.from(bytes.subarray(offset, offset + 4)).readUInt32BE(0);
+    const type = readPngChunkType(bytes, offset);
+    const data = bytes.subarray(offset + 8, offset + 8 + length);
+    if (type === 'IHDR') {
+      width = Buffer.from(data.subarray(0, 4)).readUInt32BE(0);
+      height = Buffer.from(data.subarray(4, 8)).readUInt32BE(0);
+      bitDepth = data[8];
+      assert.strictEqual(data[9], 3);
+    } else if (type === 'IDAT') {
+      idatParts.push(data);
+    } else if (type === 'IEND') {
+      break;
+    }
+    offset += length + 12;
+  }
+  const raw = reversePngFilters(inflateSync(Buffer.concat(idatParts)), width, height, bitDepth);
+  const rowBytes = Math.ceil((width * bitDepth) / 8);
+  const pixels = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++) {
+    const row = raw.subarray(y * rowBytes, (y + 1) * rowBytes);
+    for (let x = 0; x < width; x++) {
+      const bitOffset = x * bitDepth;
+      const packed = row[Math.floor(bitOffset / 8)];
+      const shift = 8 - bitDepth - (bitOffset % 8);
+      pixels[y * width + x] = ((packed >>> shift) & ((1 << bitDepth) - 1)) === 0 ? 0 : 255;
+    }
+  }
+  return { width, height, pixels };
+}
+
+function rotateClockwiseToOpaqueGrayPng(
+  source: Uint8Array,
+  inflateSync: (data: Uint8Array) => Buffer,
+  deflateSync: (data: Uint8Array) => Buffer,
+): Uint8Array {
+  const decoded = unpackIndexedPngFixture(source, inflateSync);
+  const scanlines = Buffer.alloc(decoded.width * (decoded.height + 1));
+  let offset = 0;
+  for (let y = 0; y < decoded.width; y++) {
+    scanlines[offset++] = 0;
+    for (let x = 0; x < decoded.height; x++) {
+      scanlines[offset++] = decoded.pixels[(decoded.height - 1 - x) * decoded.width + y];
+    }
+  }
+  return makePng(decoded.height, decoded.width, deflateSync(scanlines));
+}
+
+ test('qrdecodingsyntheticquarterturnpngrecoversbytes', async () => {
+  const { deflateSync, inflateSync } = await import('node:zlib');
+  const source = Uint8Array.from(Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAASgAAAEoAQMAAADRyf5aAAAABlBMVEUAAAD///+l2Z/dAAAAAnRSTlP//8i138cAAAAJcEhZcwAACxIAAAsSAdLdfvwAAAEuSURBVGiB7dXJEoMwDANQ//9Pq9NYchZD6ZGDwpQleXDQ2GngnxFWVlZW71SRYzzE93FcNWvVlKIbJObzBqzmKdc4Px6iZq3uFLjKW6snxQamsbpVZWPJFDuwqhP3/+PgrNWp5hihLjuepq1WlXMjwKhLVaPVqTShTMcbvIFVV7XMXS57WFue1aFUbtt7LE1YdcUMR8vmKaoyrZrCtgrdHqlazSrcmhXZvszZqimwa8XWErS6VAR5KVhFanWoXMv6Y8ZRX7DalYJkk2Y9QofVqWaqWJxitjpVVLfqHvpPiLBqSkMpMuG5aLWpUIZrrAiWpVVTiq4qb2teq6YiNJ/dqzE/YHWhYv6YqNUPpUCBJVyrCwVlyHRBCsCqK7UoSzG3OqZs1dTjsLKysnqf+gBLpRx8B+/dPQAAAABJRU5ErkJggg==',
+    'base64',
+  ));
+  const expectedPayload = capability.encodeUtf8('ANQR QR fixture 2026-09-06');
+  const rotated = rotateClockwiseToOpaqueGrayPng(source, inflateSync, deflateSync);
+  const result = capability.decode(rotated);
+
+  // UIF-1498: synthetic opaque 90-degree PNG coverage for recorded ANQR V3
+  // source c20133cfca3f, src/capabilities/analysis/qrdecoding.ts.
+  assert.strictEqual(rotated.length > 0, true);
+  assert.strictEqual(result.success, true);
+  if (result.success === true) {
+    assert.deepStrictEqual(result.payloadBytes, expectedPayload);
+    assert.strictEqual(result.payloadText, 'ANQR QR fixture 2026-09-06');
+    assert.strictEqual(capability.decodeUtf8(result.payloadBytes), result.payloadText);
+    assert.ok(result.decoderMetadata.qrVersion !== undefined && result.decoderMetadata.qrVersion >= 1 && result.decoderMetadata.qrVersion <= 4);
+  }
+});
