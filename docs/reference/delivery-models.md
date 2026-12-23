@@ -98,14 +98,34 @@ coercion or security boundary.
 
 `generateBasicQR` finds the basic tool, validates and audits that validation
 result, then checks the configured format, truthy ECC value and supplied
-size/margin ranges. A successful result is
+size/margin ranges. A successful result is a **sample string** of the form
 `{ success: true, artefact: 'QR-' + base64(data) }`, not PNG/SVG/JPEG bytes.
+For example, for `data: "payload"` the placeholder is `QR-cGF5bG9hZA==`.
 A normal refusal is `{ success: false, field, message }` with no artefact.
 
 `generateAdvancedQR` first validates/audits the advanced tool, then calls the
 basic path, then checks a supplied overlay. Success changes the placeholder
-prefix to `ADVANCED-QR-`. It does not composite, download or decode an image.
-Both tool declarations must exist for the default advanced-to-basic flow.
+prefix to `ADVANCED-QR-`, for example `ADVANCED-QR-cGF5bG9hZA==` for the same
+input data. It does not composite, download or decode an image. Both tool
+declarations must exist for the default advanced-to-basic flow.
+
+These returned `QR-...` / `ADVANCED-QR-...` values are **not deliverable QR
+artifacts**. They do not include:
+
+- An actual encoded image payload (PNG/JPEG bytes, an SVG/XML document, or a
+  `data:image/*;base64,` data URL),
+- Any file signature evidence (for example PNG `89 50 4E 47 0D 0A 1A 0A`),
+- Any guarantee that decoding/scanning the image yields the input `data`.
+
+### Consumer evidence needed for a genuine QR artifact
+
+When a caller needs a deliverable artifact (something a renderer/scanner can
+consume), the caller must require format-specific evidence beyond a prefixed
+string. Offline checks typically include: (1) an explicit media type (`image/png`,
+`image/jpeg`, `image/svg+xml`), (2) bytes that parse as that format (magic number
+or XML/SVG parse), and (3) a QR decode/scan step confirming the payload matches
+expectations. Without those receipts, treat `QR-...` and `ADVANCED-QR-...` as
+model placeholders only.
 
 An audit callback records **declared input validation**, not the final generation
 or overlay outcome. A request can be audited as valid and still be refused later.
