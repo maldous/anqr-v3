@@ -123,6 +123,32 @@ interface QrMatrix {
   readonly modules: readonly (readonly boolean[])[];
 }
 
+function rotateQrMatrixClockwise(matrix: QrMatrix): QrMatrix {
+  const size = matrix.size;
+  const modules: boolean[][] = Array.from({ length: size }, () =>
+    Array.from({ length: size }, () => false)
+  );
+
+  for (let y = 0; y < size; y++) {
+    const row = matrix.modules[y];
+    for (let x = 0; x < size; x++) {
+      // 90° clockwise: (x, y) -> (size - 1 - y, x)
+      modules[x][size - 1 - y] = row[x] ?? false;
+    }
+  }
+
+  return { size, modules };
+}
+
+function rotateQrMatrix(matrix: QrMatrix, quarterTurnsClockwise: number): QrMatrix {
+  const turns = ((quarterTurnsClockwise % 4) + 4) % 4;
+  let current = matrix;
+  for (let i = 0; i < turns; i++) {
+    current = rotateQrMatrixClockwise(current);
+  }
+  return current;
+}
+
 interface FormatInformation {
   readonly level: ErrorCorrectionLevel;
   readonly mask: number;
@@ -905,8 +931,9 @@ export function createDecodingSuccess(params: {
 /**
  * Bounded, stateless opaque-PNG image decoding derived from the retained 92ba820 edition.
  * Supports the retained versions 1–4 numeric/alphanumeric/UTF-8 byte path only.
- * No ECI/structured append, parity repair/verification, rotation, camera or
- * calibrated confidence is claimed. Existing artifact/round-trip helpers are separate.
+ * No ECI/structured append, parity repair/verification, camera or
+ * calibrated confidence is claimed. Quarter-turn matrix orientation recovery is
+ * supported; arbitrary skew/perspective is not. Existing artifact/round-trip helpers are separate.
  * Invalid core chunk layout/unsupported modes refuse; unknown ancillary chunks
  * are ignored. Encoded input is limited to 16 MiB,
  * dimensions to 4096 each and total pixels to 4 Mi. CRC validation is not provided.
@@ -929,56 +956,70 @@ export function decode(
     return createDecodingFailure("no_qr_found", "symbol_detection");
   }
 
-  const version = (matrix.size - 17) / 4;
-  if (!Number.isInteger(version) || version < 1 || version > 40) {
-    return createDecodingFailure("unsupported_version", "format_decoding");
-  }
+  const decodeMatrix = (candidate: QrMatrix): DecodingResult => {
+    const version = (candidate.size - 17) / 4;
+    if (!Number.isInteger(version) || version < 1 || version > 40) {
+      return createDecodingFailure("unsupported_version", "format_decoding");
+    }
 
-  const format = readFormatInformation(matrix);
-  if (format === null) {
-    return createDecodingFailure("decode_failure", "format_decoding");
-  }
+    const format = readFormatInformation(candidate);
+    if (format === null) {
+      return createDecodingFailure("decode_failure", "format_decoding");
+    }
 
-  const versionDescriptions = DATA_BLOCKS[version];
-  if (versionDescriptions === undefined) {
-    return createDecodingFailure("unsupported_version", "data_extraction");
-  }
+    const versionDescriptions = DATA_BLOCKS[version];
+    if (versionDescriptions === undefined) {
+      return createDecodingFailure("unsupported_version", "data_extraction");
+    }
 
-  const rawCodewords = extractCodewords(matrix, version, format.mask);
-  const dataCodewords = recoverDataCodewords(
-    rawCodewords,
-    versionDescriptions[format.level]
-  );
-  if (dataCodewords === null) {
-    return createDecodingFailure("ecc_failure", "error_correction");
-  }
+    const rawCodewords = extractCodewords(candidate, version, format.mask);
+    const dataCodewords = recoverDataCodewords(
+      rawCodewords,
+      versionDescriptions[format.level]
+    );
+    if (dataCodewords === null) {
+      return createDecodingFailure("ecc_failure", "error_correction");
+    }
 
-  const parsed = parsePayload(dataCodewords, version);
-  if (parsed === null) {
-    return createDecodingFailure("decode_failure", "data_extraction");
-  }
+    const parsed = parsePayload(dataCodewords, version);
+    if (parsed === null) {
+      return createDecodingFailure("decode_failure", "data_extraction");
+    }
 
-  let payloadText: string;
-  try {
-    payloadText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(parsed.bytes);
-  } catch {
-    return createDecodingFailure("decode_failure", "data_extraction");
-  }
+    let payloadText: string;
+    try {
+      payloadText = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(parsed.bytes);
+    } catch {
+      return createDecodingFailure("decode_failure", "data_extraction");
+    }
 
-  const customizations = options?.customizations ?? {};
-  return createDecodingSuccess({
-    payloadText,
-    payloadBytes: parsed.bytes,
-    confidence: "low", // No calibrated confidence or parity repair is asserted.
-    decoderMetadata: {
-      version: "1.0",
-      algorithm: "qr-matrix",
-      customizations,
-      qrVersion: version,
-      errorCorrectionLevel: format.level,
-      maskPattern: format.mask,
-    },
-  });
+    const customizations = options?.customizations ?? {};
+    return createDecodingSuccess({
+      payloadText,
+      payloadBytes: parsed.bytes,
+      confidence: "low", // No calibrated confidence or parity repair is asserted.
+      decoderMetadata: {
+        version: "1.0",
+        algorithm: "qr-matrix",
+        customizations,
+        qrVersion: version,
+        errorCorrectionLevel: format.level,
+        maskPattern: format.mask,
+      },
+    });
+  };
+
+  // Bounded quarter-turn rescue: the retained ANQR fixture set includes
+  // portrait/landscape symbol rotations. No arbitrary skew or camera
+  // perspective is claimed.
+  const initial = decodeMatrix(matrix);
+  if (initial.success === true) return initial;
+  for (let quarterTurns = 1; quarterTurns < 4; quarterTurns++) {
+    const rotated = rotateQrMatrix(matrix, quarterTurns);
+    const attempt = decodeMatrix(rotated);
+    if (attempt.success === true) return attempt;
+  }
+  return initial;
 }
 
 export function readStructuredAppendSequence(
