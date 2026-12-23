@@ -163,6 +163,41 @@ test("MCP capability alignment compares individual tool parameter bounds", () =>
   }
 });
 
+test("MCP QR prefixes are sample text, not verified image artifacts", () => {
+  const config = capability.createDefaultConfig();
+  const payload = "payload";
+  const encodedPayload = "cGF5bG9hZA==";
+
+  const basic = capability.generateBasicQR(
+    { data: payload, format: "PNG" },
+    config,
+    () => {}
+  );
+  assert.deepEqual(basic, {
+    success: true,
+    artefact: `QR-${encodedPayload}`
+  });
+
+  const advanced = capability.generateAdvancedQR(
+    { data: payload, format: "PNG", overlay: { url: "self" } },
+    config,
+    () => {}
+  );
+  assert.deepEqual(advanced, {
+    success: true,
+    artefact: `ADVANCED-QR-${encodedPayload}`
+  });
+
+  for (const outcome of [basic, advanced]) {
+    if (!outcome.success) continue;
+    const sampleText = outcome.artefact.replace(/^ADVANCED-QR-|^QR-/, "");
+    const bytes = Buffer.from(sampleText, "base64");
+    assert.equal(bytes.toString("utf8"), payload);
+    assert.equal(bytes.subarray(0, 8).toString("hex"), "7061796c6f6164");
+    assert.notEqual(bytes.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  }
+});
+
 test("mcpdeliveryvalidation", () => {
   const config = capability.createDefaultConfig();
   const basicTool = config.capabilities.tools.find(
