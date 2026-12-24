@@ -1,10 +1,13 @@
 # Documentation inventory and dispositions
 
 This is the documentation map for accepted ANQR source at commit
-`0cb1aa91f11cdc302187ea31f98caf345db9fa8c`, tree
-`562e8eae532139d5c9756d4a1a58f6f0e8ac6b1c`. It records the inspected snapshot,
+`3631af8f05df1e50db7dd24f5372a9fbff97c35d`, tree
+`d676a8725959ec6875738c6d373754c6f4296fd5`. It records the inspected snapshot,
 not a claim that future branches, the public site or historical candidates are
-equivalent. Refresh the affected rows when source or document ownership changes.
+equivalent. Historical snapshot at commit `0cb1aa91f11cdc302187ea31f98caf345db9fa8c`, tree
+`562e8eae532139d5c9756d4a1a58f6f0e8ac6b1c` recorded 147 tracked paths; the
+historical delta between the two snapshots is retained as a historical claim and
+is not reconstructed here. Refresh the affected rows when source or document ownership changes.
 
 The ANQR project owner retains source/documentation delivery. Historical native
 effects and reserved candidate files retain their existing custody; a missing
@@ -15,15 +18,20 @@ This map introduces no product dependency, release gate or access permission.
 
 ## Inventory method and exact document set
 
-Committed Git enumeration found 147 tracked paths: twelve Markdown documents,
+Committed Git enumeration found 158 tracked paths: 18 Markdown documents,
 59 TypeScript source modules (39 capability and 20 artifact-package modules),
-42 test files (39 conformance and three package tests), two optional validation
-scripts, three SVG-evidence JSON records and 24 SVG/raster artifacts. The other
-five files are `.gitignore`, `.node-version`, `package.json`, `package-lock.json`
-and `tsconfig.json`. This count includes the inspected edition of this map itself; its blob below
-pins the pre-edit bytes, not a self-referential hash of this update. There are no tracked
+47 TypeScript tests (41 conformance and six package/other), two optional validation
+scripts, three SVG-evidence JSON records and 24 SVG/raster artifacts (12 SVG
++ 12 PNG). The other five files are `.gitignore`, `.node-version`, `package.json`,
+`package-lock.json` and `tsconfig.json`. This count includes the inspected edition
+of this map itself; its blob below pins the pre-edit bytes, not a
+self-referential hash of this update. There are no tracked
 unlisted Markdown/MDX/RST/text guides, nested `AGENTS.md`, `AI.md`, repository-local
 skills, CI workflows or hosting/mobile/store manifests in that snapshot.
+Historical snapshot at commit `0cb1aa91f11cdc302187ea31f98caf345db9fa8c`, tree
+`562e8eae532139d5c9756d4a1a58f6f0e8ac6b1c` recorded 147 tracked paths; the
+historical delta between the two snapshots is retained as a historical claim and
+is not reconstructed here.
 
 Every document below is maintained by the ANQR source owner. The evidence guide
 retains its historical source binding rather than becoming a current test run.
@@ -32,14 +40,20 @@ Git blob IDs make the inspected bytes traceable without copying their contents.
 | Canonical document | Audience and purpose | Inspected Git blob |
 | --- | --- | --- |
 | [AGENTS.md](../AGENTS.md) | Coding agents: source checks, toolchain, optional maintenance and capability routing. | `c4d3b70320edfc2251ea7172720a6f7f351415b8` |
-| [README.md](../README.md) | Developers and evaluators: repository scope, selected artifact package, example and product limits. | `4810676c1eee9793da258f0008cff86fd1cd6358` |
+| [README.md](../README.md) | Developers and evaluators: repository scope, selected artifact package, example and product limits. | `e8c47caa5c9a99c8fd857161497c3ff24cc9f888` |
 | [Agent capability routing](agent-capabilities.md) | Agents/operators: host-specific discovery, permitted use, recovery and publication boundaries. | `e074592a1d8a8184f0dd9dd3fd7c5ab17f535490` |
-| [Capability and package index](reference/capability-index.md) | Developers/reviewers: all 59 source entry points, declaration shapes and related tests. | `78b1552cb4ddc70a79e4f5d1beeb9b0fc528be8f` |
-| [Documentation inventory](documentation-map.md) | Maintainers/reviewers: category inventory, gap ownership and explicit peer-interface comparison. | `8b1bc1dda5cdc1fc41c18ab88c7f6b782c7e55ee` |
+| [Source selection](source-selection.md) | Maintainers/reviewers: scoped source selection and develop/package choice. | `e7eb1067ca40f57173294e0ed3fd1c33894ed95f` |
+| [Capability and package index](reference/capability-index.md) | Developers/reviewers: all 59 source entry points, declaration shapes and related tests. | `f1df768460c50b9406bd5623964a5005e361206e` |
+| [Documentation inventory](documentation-map.md) | Maintainers/reviewers: category inventory, gap ownership and explicit peer-interface comparison. | `887007cdce96d902b8e9eb1246af3a8d745d5218` |
 | [PNG input reference](reference/png-input.md) | Consumers: exact decoder result shape, admitted subset and parser/resource limits. | `3e9b53e98c7e0fdfd5460b0c37a08880c755bb5c` |
 | [Container encoding reference](reference/container-exports.md) | Consumers: direct PNG/SVG/GIF port results, rejection and format/resource boundaries. | `4c88bff00b5bf9ad5b7016ae9367b04d58e54b0d` |
-| [HTTP and MCP delivery models](reference/delivery-models.md) | In-process consumers: exact validation, result and audit behavior; no listener, wire service or security implementation. | `652e7655a1c7fd1b24118bd4c13c8153d64b6fe3` |
-| [Enterprise model](reference/enterprise-model.md) | Consumers: invocation payload copies, audit/perimeter/readiness and repeated-call limits; not deployed enterprise enforcement. | `383ca0fb9279bdec476e01707248861dc44b358f` |
+| [HTTP and MCP delivery models](reference/delivery-models.md) | In-process consumers: exact validation, result and audit behavior; no listener, wire service or security implementation. | `75c85a256fbb9e72d325c6f510c5c6f541b32a7b` |
+| [Deterministic output model](reference/deterministic-output-model.md) | Consumers: decoder deterministic output shape and admission rules. | `79abdc7ff0601dadcc888624455a8a0840706f5a` |
+| [Performance budget model](reference/performance-budget-model.md) | Consumers: performance budget constraints and measurement methodology. | `f34b549e4c26df3d4b3baabe23d02c999bda6e34` |
+| [Remote asset measurements](reference/remote-asset-measurements.md) | Consumers: remote asset measurement protocol and result shape. | `0eea3be228aa1d715bd2cf476e047a0a97ed9c39` |
+| [Roundtrip correctness model](reference/roundtrip-correctness-model.md) | Consumers: roundtrip correctness model and validation procedure. | `ed60c42463600ba7669c92d0a37b1ee80b966a4e` |
+| [Enterprise model](reference/enterprise-model.md) | Consumers: invocation payload copies, audit/perimeter/readiness and repeated-call limits; not deployed enterprise enforcement. | `b150e2f9408996fdf81871ccfe932d1b4e94ef63` |
+| [Reputation assessment contract](contracts/reputation-assessment.md) | Reviewers: offline URL-reputation assessment contract and admission rules. | `be432d8080bd478047700b7a78220f823b54405f` |
 | [Toolchain](toolchain.md) | Contributors: exact Node/npm/development dependencies and supported check commands. | `0f6d0a74aaa85801aad5c1141e8182c8b14f2cf8` |
 | [SVG evidence guide](validation/svg-output-633f023/README.md) | Reviewers: historical final-file decoding matrix, source manifests and optional reproduction. | `e2c49c5a7827d9c3e8ac4329b0522d8c8a4dcdf1` |
 | [Artifact package guide](../packages/artefact/README.md) | In-process consumers: produce/export results, inputs, refusals, adapters and unsupported assumptions. | `88f208a9ef3a93c25f7fe81c31bc2aa50c984d11` |
