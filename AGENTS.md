@@ -33,7 +33,6 @@ host admission in that environment. ANQR's source, toolchain, product checks
 and acceptance remain governed by this repository and require no UIF
 installation.
 
-
 ## Task-specific guidance and capability discovery
 
 Use [agent capability routing](docs/agent-capabilities.md) for repository
@@ -50,3 +49,8 @@ brief and QR contracts. Verify Context7, language/format/security guidance and
 Cloudflare/Netlify capabilities only when relevant to the task. Record precise
 availability gaps without adding universal release gates or runtime dependencies.
 Keep current writer/publisher custody and accepted check receipts intact.
+
+## Documentation lookup
+
+Use the [instruction and decision index](docs/agents/index.md) for scoped references.
+All applicable project requirements and holds remain in force.
