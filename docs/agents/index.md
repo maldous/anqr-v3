@@ -1,6 +1,6 @@
 # Instruction and decision index
 
-Scope **maldous/anqr-v3** · anqr · UIF 2.0.1 when selected.
+Scope **maldous/anqr-v3** · anqr · UIF 2.1.0 when selected.
 
 Use the pinned project toolchain and contract checks. Keep product evidence separate from runtime readiness.
 
