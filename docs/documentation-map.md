@@ -1,10 +1,11 @@
 # Documentation inventory and dispositions
 
 This is the documentation map for accepted ANQR source at commit
-`3631af8f05df1e50db7dd24f5372a9fbff97c35d`, tree
-`d676a8725959ec6875738c6d373754c6f4296fd5`. It records the inspected snapshot,
+`6c234abbba955aaa77602b06041f4c829bd77ebd`, tree
+`3bfb7a7cad55a7ff65ebe0a79c43262db99b5301`. It records the inspected snapshot,
 not a claim that future branches, the public site or historical candidates are
-equivalent. Historical snapshot at commit `0cb1aa91f11cdc302187ea31f98caf345db9fa8c`, tree
+equivalent. The prior current snapshot at `3631af8f05df1e50db7dd24f5372a9fbff97c35d`, tree
+`d676a8725959ec6875738c6d373754c6f4296fd5`, remains historical evidence. Historical snapshot at commit `0cb1aa91f11cdc302187ea31f98caf345db9fa8c`, tree
 `562e8eae532139d5c9756d4a1a58f6f0e8ac6b1c` recorded 147 tracked paths; the
 historical delta between the two snapshots is retained as a historical claim and
 is not reconstructed here. Refresh the affected rows when source or document ownership changes.
@@ -18,9 +19,9 @@ This map introduces no product dependency, release gate or access permission.
 
 ## Inventory method and exact document set
 
-Committed Git enumeration found 158 tracked paths: 18 Markdown documents,
-59 TypeScript source modules (39 capability and 20 artifact-package modules),
-47 TypeScript tests (41 conformance and six package/other), two optional validation
+Committed Git enumeration found 160 tracked paths: 18 Markdown documents,
+60 TypeScript source modules (40 capability and 20 artifact-package modules),
+48 TypeScript tests (42 conformance and six package/other), two optional validation
 scripts, three SVG-evidence JSON records and 24 SVG/raster artifacts (12 SVG
 + 12 PNG). The other five files are `.gitignore`, `.node-version`, `package.json`,
 `package-lock.json` and `tsconfig.json`. This count includes the inspected edition
@@ -39,12 +40,12 @@ Git blob IDs make the inspected bytes traceable without copying their contents.
 
 | Canonical document | Audience and purpose | Inspected Git blob |
 | --- | --- | --- |
-| [AGENTS.md](../AGENTS.md) | Coding agents: source checks, toolchain, optional maintenance and capability routing. | `c4d3b70320edfc2251ea7172720a6f7f351415b8` |
+| [AGENTS.md](../AGENTS.md) | Coding agents: source checks, toolchain, optional maintenance and capability routing. | `167e0f5472fde3873617ccadcfabe6c478104a81` |
 | [README.md](../README.md) | Developers and evaluators: repository scope, selected artifact package, example and product limits. | `e8c47caa5c9a99c8fd857161497c3ff24cc9f888` |
 | [Agent capability routing](agent-capabilities.md) | Agents/operators: host-specific discovery, permitted use, recovery and publication boundaries. | `e074592a1d8a8184f0dd9dd3fd7c5ab17f535490` |
 | [Source selection](source-selection.md) | Maintainers/reviewers: scoped source selection and develop/package choice. | `e7eb1067ca40f57173294e0ed3fd1c33894ed95f` |
-| [Capability and package index](reference/capability-index.md) | Developers/reviewers: all 59 source entry points, declaration shapes and related tests. | `f1df768460c50b9406bd5623964a5005e361206e` |
-| [Documentation inventory](documentation-map.md) | Maintainers/reviewers: category inventory, gap ownership and explicit peer-interface comparison. | `887007cdce96d902b8e9eb1246af3a8d745d5218` |
+| [Capability and package index](reference/capability-index.md) | Developers/reviewers: all 60 source entry points, declaration shapes and related tests. | `f1df768460c50b9406bd5623964a5005e361206e` (pre-refresh) |
+| [Documentation inventory](documentation-map.md) | Maintainers/reviewers: category inventory, gap ownership and explicit peer-interface comparison. | `926a6f63a2b3ca84673e16212a02c9c2c942bf82` (pre-refresh) |
 | [PNG input reference](reference/png-input.md) | Consumers: exact decoder result shape, admitted subset and parser/resource limits. | `3e9b53e98c7e0fdfd5460b0c37a08880c755bb5c` |
 | [Container encoding reference](reference/container-exports.md) | Consumers: direct PNG/SVG/GIF port results, rejection and format/resource boundaries. | `4c88bff00b5bf9ad5b7016ae9367b04d58e54b0d` |
 | [HTTP and MCP delivery models](reference/delivery-models.md) | In-process consumers: exact validation, result and audit behavior; no listener, wire service or security implementation. | `75c85a256fbb9e72d325c6f510c5c6f541b32a7b` |
@@ -127,7 +128,7 @@ selection or permission to replay historical native effects. Version/digest and
 actual executor adoption belong to the task handoff, not an unverified claim from
 following a URL.
 
-The inspected UIF interface is accepted policy **2.0.1** at commit
+The following UIF interface comparison is historical evidence for the earlier documentation snapshot: accepted policy **2.0.1** at commit
 `ebaeafef0f08c5335f5a208c718948544f6d178d`, digest
 `7b54579a72c16c504bf4a82d875a0ca770d851787ba62035e446ec673e6db54f`:
 [worker policy](https://github.com/maldous/uif/blob/ebaeafef0f08c5335f5a208c718948544f6d178d/docs/agents/uif-worker-policy.md),
