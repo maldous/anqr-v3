@@ -7,6 +7,9 @@ release, a source transfer or a rerun.
 
 - [Documentation audit, November 2026](documentation-audit-2026-11.md) records
   the inspected source inventory and its contemporaneous dispositions.
+- [UIF-1708 inventory snapshot](uif-1708-inventory-2026-12.md) retains the
+  later accepted source inventory that immediately preceded the current
+  navigation/archiving revision.
 - [SVG output qualification](qualification/svg-output-633f023.md) records a
   source-specific evidence set.
 - [Source-selection provenance](source-selection-provenance.md) records earlier

@@ -29,6 +29,18 @@ rather than reproduce it, and update this map when a current entry point changes
 Revision-bound historical evidence is retained once in the
 [archive](archive/README.md).
 
+## UIF-1708 inventory snapshot
+
+The immediately preceding documentation inventory for accepted source
+`6c234abbba955aaa77602b06041f4c829bd77ebd`, tree
+`3bfb7a7cad55a7ff65ebe0a79c43262db99b5301`, remains available in the
+[UIF-1708 inventory archive](archive/uif-1708-inventory-2026-12.md). It retains
+the 160-path enumeration, inspected document blobs, and prior-snapshot boundary
+from the map that was current before this navigation/archiving revision. The
+[capability index](reference/capability-index.md) remains the active source entry
+point, including its offline URL-inspection row. This archival link does not
+assert that the later documentation layout has the earlier snapshot's totals.
+
 ## Active obligations
 
 The following existing issue-bound constraints remain applicable until their
