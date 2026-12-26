@@ -5,9 +5,18 @@ Node/npm versions and lockfile installation recorded in [.node-version](.node-ve
 and [docs/toolchain.md](docs/toolchain.md). The declared Node range remains >=22;
 this does not mean every version in that range has been tested.
 
-The source checks are npm run typecheck, npm test and npm run test:conformance.
-Report the actual toolchain, source revision and results; source checks do not
-establish working browser/API/MCP journeys or staging/production readiness.
+Map each requested outcome to the evidence it needs. From a clean checkout,
+use `npm ci --ignore-scripts --no-audit --no-fund` with the pinned tools.
+Run `npm run typecheck` for TypeScript correctness, `npm test` for source
+and package tests, and `npm run test:conformance` for capability contracts.
+Record the commit, tool versions and each result. Browser journeys, API
+responses and MCP interactions each need direct observations. Verify any
+authorised deployment separately at its staging or production destination.
+
+If a check is blocked, continue independent work within the current grant.
+Record the gap and its owner in the existing issue and pull request. After
+a correction, repeat affected checks and report what reached the target
+revision and which outcomes still lack evidence.
 
 Preserve source-baseline and rights decisions, product requirements, unrelated
 work and historical evidence. Repository or source links do not grant permission
