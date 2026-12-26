@@ -483,6 +483,8 @@ function detectQrMatrix(image: GrayImage): QrMatrix | null {
   let minimumY = image.height;
   let maximumX = -1;
   let maximumY = -1;
+  const occupiedColumns = new Uint8Array(image.width);
+  const occupiedRows = new Uint8Array(image.height);
 
   const dark = (x: number, y: number): boolean =>
     image.pixels[y * image.width + x] < 128;
@@ -490,6 +492,8 @@ function detectQrMatrix(image: GrayImage): QrMatrix | null {
   for (let y = 0; y < image.height; y++) {
     for (let x = 0; x < image.width; x++) {
       if (dark(x, y)) {
+        occupiedColumns[x] = 1;
+        occupiedRows[y] = 1;
         minimumX = Math.min(minimumX, x);
         maximumX = Math.max(maximumX, x);
         minimumY = Math.min(minimumY, y);
@@ -503,6 +507,15 @@ function detectQrMatrix(image: GrayImage): QrMatrix | null {
   const boundingWidth = maximumX - minimumX + 1;
   const boundingHeight = maximumY - minimumY + 1;
   if (boundingWidth !== boundingHeight) return null;
+
+  // Separate opaque candidates can have a square combined extent. A fully
+  // light internal row or column divides the dark extent and cannot be part
+  // of one candidate; reject before sampling a merged matrix. Checking both
+  // axes keeps the rule independent of the candidates' alignment.
+  if (
+    occupiedColumns.subarray(minimumX, maximumX + 1).includes(0) ||
+    occupiedRows.subarray(minimumY, maximumY + 1).includes(0)
+  ) return null;
 
   let scale = 0;
   for (let y = minimumY; y <= maximumY; y++) {

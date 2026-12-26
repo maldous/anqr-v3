@@ -536,6 +536,66 @@ test('qrdecodingopaqueinputandstatelessrefusal', async () => {
   assert.deepStrictEqual(capability.decode(white).success, false);
 });
 
+test('qrdecodingisolatesdistinctsyntheticopaquecandidates', async () => {
+  const { deflateSync } = await import('node:zlib');
+  const expectedFailure = (
+    errorType: capability.DecodingErrorType,
+    stage: capability.DecodingStage,
+  ) => ({ success: false as const, errorType, stage, payload: null });
+  const makeOpaqueGray = (
+    width: number,
+    height: number,
+    paint: (scanlines: Buffer, stride: number) => void,
+  ): Uint8Array => {
+    const stride = width + 1;
+    const scanlines = Buffer.alloc(stride * height, 255);
+    for (let y = 0; y < height; y++) scanlines[y * stride] = 0;
+    paint(scanlines, stride);
+    return makePng(width, height, deflateSync(scanlines));
+  };
+  const fillRect = (
+    scanlines: Buffer,
+    stride: number,
+    x0: number,
+    y0: number,
+    width: number,
+    height: number,
+  ): void => {
+    for (let y = y0; y < y0 + height; y++) {
+      for (let x = x0; x < x0 + width; x++) {
+        scanlines[y * stride + 1 + x] = 0;
+      }
+    }
+  };
+  const assertRejectedPair = (
+    width: number,
+    height: number,
+    paint: (scanlines: Buffer, stride: number) => void,
+  ): void => {
+    const pair = makeOpaqueGray(width, height, paint);
+    assert.deepStrictEqual(
+      capability.decode(pair),
+      expectedFailure('no_qr_found', 'symbol_detection'),
+    );
+  };
+
+  assertRejectedPair(60, 60, (scanlines, stride) => {
+    fillRect(scanlines, stride, 0, 0, 20, 20);
+    fillRect(scanlines, stride, 40, 40, 20, 20);
+  });
+  // These one-axis separations retain a square combined extent and a valid
+  // 21-module sampling scale. They would therefore reach decoding under a
+  // crossed-gap-only guard instead of refusing at symbol detection.
+  assertRejectedPair(105, 105, (scanlines, stride) => {
+    fillRect(scanlines, stride, 0, 0, 40, 105);
+    fillRect(scanlines, stride, 65, 0, 40, 105);
+  });
+  assertRejectedPair(105, 105, (scanlines, stride) => {
+    fillRect(scanlines, stride, 0, 0, 105, 40);
+    fillRect(scanlines, stride, 0, 65, 105, 40);
+  });
+});
+
 test('qrdecodingadoptionpreservesexistinghelpers', () => {
   const bytes = new Uint8Array([1, 2, 3]);
   const metadata = capability.createDecoderMetadata();
@@ -682,6 +742,27 @@ function rotateClockwiseToOpaqueGrayPng(
   return makePng(decoded.height, decoded.width, deflateSync(scanlines));
 }
 
+function diagonalPairOfOpaqueQrFixtures(
+  source: Uint8Array,
+  inflateSync: (data: Uint8Array) => Buffer,
+  deflateSync: (data: Uint8Array) => Buffer,
+): Uint8Array {
+  const decoded = unpackIndexedPngFixture(source, inflateSync);
+  const size = decoded.width * 3;
+  const scanlines = Buffer.alloc((size + 1) * size, 255);
+  for (let y = 0; y < size; y++) scanlines[y * (size + 1)] = 0;
+  const copyAt = (left: number, top: number): void => {
+    for (let y = 0; y < decoded.height; y++) {
+      for (let x = 0; x < decoded.width; x++) {
+        scanlines[(top + y) * (size + 1) + 1 + left + x] = decoded.pixels[y * decoded.width + x];
+      }
+    }
+  };
+  copyAt(0, 0);
+  copyAt(decoded.width * 2, decoded.height * 2);
+  return makePng(size, size, deflateSync(scanlines));
+}
+
  test('qrdecodingsyntheticquarterturnpngrecoversbytes', async () => {
   const { deflateSync, inflateSync } = await import('node:zlib');
   const source = Uint8Array.from(Buffer.from(
@@ -702,4 +783,16 @@ function rotateClockwiseToOpaqueGrayPng(
     assert.strictEqual(capability.decodeUtf8(result.payloadBytes), result.payloadText);
     assert.ok(result.decoderMetadata.qrVersion !== undefined && result.decoderMetadata.qrVersion >= 1 && result.decoderMetadata.qrVersion <= 4);
   }
+});
+
+test('qrdecodingrefusestworealopaqueqrcandidates', async () => {
+  const { deflateSync, inflateSync } = await import('node:zlib');
+  const source = Uint8Array.from(Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAASgAAAEoAQMAAADRyf5aAAAABlBMVEUAAAD///+l2Z/dAAAAAnRSTlP//8i138cAAAAJcEhZcwAACxIAAAsSAdLdfvwAAAEuSURBVGiB7dXJEoMwDANQ//9Pq9NYchZD6ZGDwpQleXDQ2GngnxFWVlZW71SRYzzE93FcNWvVlKIbJObzBqzmKdc4Px6iZq3uFLjKW6snxQamsbpVZWPJFDuwqhP3/+PgrNWp5hihLjuepq1WlXMjwKhLVaPVqTShTMcbvIFVV7XMXS57WFue1aFUbtt7LE1YdcUMR8vmKaoyrZrCtgrdHqlazSrcmhXZvszZqimwa8XWErS6VAR5KVhFanWoXMv6Y8ZRX7DalYJkk2Y9QofVqWaqWJxitjpVVLfqHvpPiLBqSkMpMuG5aLWpUIZrrAiWpVVTiq4qb2teq6YiNJ/dqzE/YHWhYv6YqNUPpUCBJVyrCwVlyHRBCsCqK7UoSzG3OqZs1dTjsLKysnqf+gBLpRx8B+/dPQAAAABJRU5ErkJggg==',
+    'base64',
+  ));
+  const pair = diagonalPairOfOpaqueQrFixtures(source, inflateSync, deflateSync);
+  assert.deepStrictEqual(capability.decode(pair), {
+    success: false, errorType: 'no_qr_found', stage: 'symbol_detection', payload: null,
+  });
 });
