@@ -7,15 +7,15 @@ defines the pinned source checks.
 
 ## Source edition and limits
 
-This index covers all **59 tracked TypeScript source files** at
-`af6a23dd735a9cc92c29dd8db496e04aaaf73003`, tree
-`f281802c246d4555d013e6b0826eeab8b02a4922`: 39 capability modules and 20 artifact-package files.
+This index covers all **60 tracked TypeScript source files** at
+`6c234abbba955aaa77602b06041f4c829bd77ebd`, tree
+`3bfb7a7cad55a7ff65ebe0a79c43262db99b5301`: 40 capability modules and 20 artifact-package files.
 Tests, validation scripts and configuration remain separate from this source-file index.
 
 The export column counts top-level exported declarations and re-export statements
 observed by the TypeScript 5.9.3 parser. It includes types, interfaces, values and
 functions, not only callable functions; aliases and re-exports are not resolved
-into a count of unique APIs. The 1,329 observed entries are a navigation aid, not
+into a count of unique APIs. The 1,344 observed entries are a navigation aid, not
 test coverage, complete semantic review, application integration or production evidence.
 All parsed export statement shapes were accounted for.
 
@@ -53,6 +53,7 @@ inputs, outcomes, audit semantics and unimplemented transport/security boundarie
 
 | Source module | Export entries |
 | --- | ---: |
+| [offlineurlinspection](../../src/capabilities/analysis/offlineurlinspection.ts) | 15 |
 | [payloadclassification](../../src/capabilities/analysis/payloadclassification.ts) | 34 |
 | [qrdecoding](../../src/capabilities/analysis/qrdecoding.ts) | 45 |
 | [scansafetyvalidation](../../src/capabilities/analysis/scansafetyvalidation.ts) | 42 |
