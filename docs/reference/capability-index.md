@@ -107,6 +107,10 @@ perimeter and readiness behavior without implying hosted or authenticated servic
 | [localisedstaticcontent](../../src/capabilities/localisation/localisedstaticcontent.ts) | 49 |
 | [multilingualdiscoverability](../../src/capabilities/localisation/multilingualdiscoverability.ts) | 31 |
 
+The **[localenegotiation](../../src/capabilities/localisation/localenegotiation.ts)** entry in the Localisation section of the capability index lists **9 export entries**. Its in-memory `negotiateLocale` resolves locales in this order: (1) explicit request, (2) stored preference, (3) browser-language via `aliasMap`, (4) source locale. A present invalid value—an explicit or stored request that is not in `supportedLocales` (`en`, `fr`, `es`)—immediately yields a failure outcome whose `locale` is always `en` (the source locale), `original` holds the offending input, and `reason` is `malformed` for whitespace-only or empty input and `unsupported` otherwise. When both inputs are absent, the first **own** alias in `browserLanguages` is applied (`en-US` maps to `en`, `fr-CA` to `fr`); if none exists, the result is a success with the source locale `en`. `validateNegotiation` forwards its arguments straight to `negotiateLocale`. This is a documentation-only description; no claims about locale persistence, deployed UI, or translation submission.
+
+[localenegotiation.conformance.test.ts](../../tests/conformance/localisation/localenegotiation.conformance.test.ts)
+
 ### Payload
 
 | Source module | Export entries |
