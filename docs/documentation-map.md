@@ -9,7 +9,7 @@ document itself for its full contract.
 | Need | Current source |
 | --- | --- |
 | Repository scope and supported checks | [README](../README.md), [toolchain](toolchain.md) |
-| Agent instructions and execution boundaries | [AGENTS.md](../AGENTS.md), [agent capability routing](agent-capabilities.md) |
+| Agent instructions and execution boundaries | [AGENTS.md](../AGENTS.md), [agent capability routing](agent-capabilities.md), [agents/index.md](agents/index.md) |
 | Selected source and rights boundary | [source selection](source-selection.md) |
 | Artifact producer interface | [artifact package guide](../packages/artefact/README.md) |
 | Capability modules and tests | [capability index](reference/capability-index.md) |
