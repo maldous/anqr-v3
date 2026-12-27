@@ -194,29 +194,42 @@ not establish those behaviours.
 
 ## UIF-1729 — Trace localised static content fallback and audit outcomes
 
-**Trace ID:** `anqr-localisedstaticcontent-locale-page-fallback-v1`. Verified develop reference: `cb76a5b8f21f57699885e403a85d3ae5e05f3fd6`.
+Trace `anqr-localisedstaticcontent-locale-page-fallback-v1` describes
+[the in-memory model](../../src/capabilities/localisation/localisedstaticcontent.ts)
+and its [conformance tests](../../tests/conformance/localisation/localisedstaticcontent.conformance.test.ts)
+at `cb76a5b8f21f57699885e403a85d3ae5e05f3fd6`.
 
-### Source locale invariant
-`getPage` requires `state.locales[state.sourceLocale]` to exist; otherwise it returns `ERR_SOURCE_LOCALE_MISSING` (tests lines 347‑349). The source locale is trimmed and must be non-empty (validateLocaleExists).
+### Source observations
 
-### Duplicate handling
-`addLocale` returns the state unchanged when `localeContent.localeCode === state.sourceLocale` (lines 269‑271), avoiding duplicate source entries.
-
-### Audit refusal and exceptions
-Audit callbacks run in a try/catch; a thrown `ERR_INVALID_AUDIT` becomes `new Error(ERR_INVALID_AUDIT)` (lines 279‑286). An audit returning `false` leaves the state untouched (lines 287‑289). Tests confirm `assert.throws(..., /Invalid audit/)` and no mutation (lines 71‑112).
-
-### Local page, fallback with gap, missing page
-When a target locale lacks a page, `getPage` falls back to the source locale's page and reports a gap (lines 360‑367); `renderPage` sets `servedLocale` to the gap's `fallbackLocale` (line 476). Tests verify fallback contact page success and gap fields (lines 99‑120). Missing pages yield `ERR_PAGE_NOT_FOUND` (lines 370, 410); `reportMissingPage` returns `success: false` with `ERR_PAGE_NOT_FOUND` (lines 395‑410). Validation finds zero missing pages for built-in states (line 291).
-
-### Internal link refusal
-`resolveInternalLinks` aborts with `ERR_INTERNAL_LINK_UNRESOLVED` when an internal link cannot be resolved (lines 428‑433, 441‑446). Tests assert `brokenLinks.error === capability.ERR_INTERNAL_LINK_UNRESOLVED` (line 318).
-
-### Source locale removal refusal
-`removeLocale` throws `Error('Cannot remove source locale.')` when removing the source locale (lines 593‑594). Calling it raises `AssertionError` with `/Cannot remove source locale/` (line 195).
+- `createStaticContentState` trims the source locale, rejects blank input and
+  ensures the source entry exists (175–189). If a supplied state lacks that
+  entry, `getPage` returns `ERR_SOURCE_LOCALE_MISSING` for valid inputs (334–349).
+- `addLocale` returns the original state for the source locale or another
+  existing locale before calling the audit function (261–274).
+- When `addLocale`, `addPageToLocale` or `removeLocale` calls an audit function,
+  only an exact `true` permits the change. Other returns preserve the input
+  record. An exception becomes `Error(ERR_INVALID_AUDIT)` (261–332, 585–613).
+- For a known locale, `getPage` and `reportMissingPage` return a local page
+  without a gap when present. A missing local page falls back to the source
+  page with a gap. If both lack the page, the result is `ERR_PAGE_NOT_FOUND`.
+  An unknown locale produces `ERR_LOCALE_NOT_FOUND`. `renderPage` reports
+  the locale actually served (334–410, 461–489).
+- `resolveInternalLinks` refuses unresolved primary or related internal
+  links with `ERR_INTERNAL_LINK_UNRESOLVED` (413–459). `removeLocale` throws
+  before audit on an attempt to remove the source locale (585–613).
 
 ### Conformance evidence
-- `localisedstaticcontenterrormodel` (lines 77‑196): fallback/gap, missing page, unknown locale, empty page.
-- `localisedstaticcontentvalidation` (lines 278‑322): completeness success, zero missing pages, broken-link detection, internal link refusal.
+
+- `localisedstaticcontenterrormodel` (77–141) checks the fallback page, gap
+  fields, served locale, missing page, unknown locale and nonempty fields.
+- `localisedstaticcontentstatemodel` (143–196) checks new records and preserved
+  inputs when adding content. It expects source locale removal to throw.
+- `localisedstaticcontentvalidation` (278–322) finds zero missing pages in a
+  constructed complete state and verifies refusal of a broken internal link.
+
+The audit outcomes above come from source inspection. These observations
+do not establish persistence, real content, translation submission, browser
+behavior, retries, cancellation, concurrency or deployment.
 
 ## Unresolved inputs and next tracing steps
 
