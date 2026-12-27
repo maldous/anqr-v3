@@ -49,7 +49,7 @@ make maintenance capabilities available.
 ## Current product and presentation boundary
 
 The accepted source at
-`af6a23dd735a9cc92c29dd8db496e04aaaf73003` contains capability modules, an
+`b49aac313aefe4de7708e268d25298bc3406e4f5` contains capability modules, an
 in-process artifact package, repository/package guides and static QR validation
 evidence. It has no application UI source, hosting configuration, mobile
 packaging/store manifest, or build/start/deploy command. Future revisions must
