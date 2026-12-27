@@ -118,6 +118,91 @@ Persistence, concurrency, deployment, and UI behaviour are **unknown** for
 this trace. The source and the cited conformance assertions do not establish
 any of those behaviours.
 
+## UIF-1727 — Trace the in-memory community translation lifecycle in the state-machine ledger
+
+**Trace ID:** `anqr-communitytranslationcontribution-lifecycle-v1`. This is a
+documentation-defined stable identifier for this trace at pinned revision
+`09e517513297a5641bf6312c3038862e08cf7bcd`; it is not a runtime identifier
+or a claim about stability in other revisions.
+
+### Exact source and test references
+
+- `TranslationState` — `src/capabilities/localisation/communitytranslationcontribution.ts:6`.
+- `Translation` — `src/capabilities/localisation/communitytranslationcontribution.ts:8-17`.
+- `proposeTranslation` — `src/capabilities/localisation/communitytranslationcontribution.ts:68-89`.
+- `submitForReview` — `src/capabilities/localisation/communitytranslationcontribution.ts:97-113`.
+- `approveForMerge` — `src/capabilities/localisation/communitytranslationcontribution.ts:120-143`.
+- `rejectTranslation` — `src/capabilities/localisation/communitytranslationcontribution.ts:148-163`.
+- `publishTranslation` — `src/capabilities/localisation/communitytranslationcontribution.ts:170-204`.
+- `getLifecycleStep` — `src/capabilities/localisation/communitytranslationcontribution.ts:209-217`.
+- `validatePreservation` — `src/capabilities/localisation/communitytranslationcontribution.ts:261-294`.
+- `validateProposal` — `src/capabilities/localisation/communitytranslationcontribution.ts:299-301`.
+- `validatePublication` — `src/capabilities/localisation/communitytranslationcontribution.ts:306-307`.
+- `communitytranslationcontributionlifecycle` conformance assertion —
+  `tests/conformance/localisation/communitytranslationcontribution.conformance.test.ts:64-129`.
+- `communitytranslationcontributionpermissions` conformance assertion —
+  `tests/conformance/localisation/communitytranslationcontribution.conformance.test.ts:131-201`.
+- `publication refuses merged translations without approved review` conformance assertion —
+  `tests/conformance/localisation/communitytranslationcontribution.conformance.test.ts:5-20`.
+- `publication retains the approved review status it checked` conformance assertion —
+  `tests/conformance/localisation/communitytranslationcontribution.conformance.test.ts:22-36`.
+- `communitytranslationcontributionvalidation` conformance assertion —
+  `tests/conformance/localisation/communitytranslationcontribution.conformance.test.ts:239-289`.
+
+### Observed trace
+
+The module models an in-memory translation lifecycle. The union type `TranslationState`
+(`proposal | review | merge | publication`) records the lifecycle phase; the optional
+field `reviewStatus` (`pending | approved | rejected`) records the review outcome
+independently of that phase. A translation begins via `proposeTranslation`, which
+returns a record in the `proposal` state. `submitForReview` requires the `proposal`
+state and returns a new record in `review` state with `reviewStatus: 'pending'`.
+`approveForMerge` requires the `review` state and an `approved` `reviewStatus`, then
+returns a new record in `merge` state and sets `mergedAt`. `rejectTranslation` requires
+the `review` state and changes only `reviewStatus` to `'rejected'` while keeping the
+state in `review`. `publishTranslation` requires the `merge` state and an `approved`
+`reviewStatus`, validates placeholder and link preservation through `validatePreservation`,
+and returns a new record in `publication` state with `publishedAt`.
+
+Approval guards: `approveForMerge` fails when the state is neither `review` nor when
+`reviewStatus` is not `approved`; `publishTranslation` fails when the state is neither
+`merge` nor when `reviewStatus` is not `approved`, or when preservation validation reports
+missing or altered tokens. One-read approval evidence: the conformance assertion
+`publication retains the approved review status it checked` verifies that `publishTranslation`
+reads the review status once (via a getter counting reads) and retains the approved
+status it checked on success.
+
+Placeholder and link preservation: `validatePreservation` checks that every token in
+`PLACEHOLDER_TOKENS` (`{{username}}`, `{{date}}`, `{{count}}`) and in
+`LINK_SYNTAX_TOKENS` (`[link](url)`, `<a href="url">`, `[[wiki.link]]`) appears in
+the content surrounded by non-alphanumeric boundaries. Missing or altered tokens cause
+`publishTranslation` to fail with error `failed preservation validation`.
+
+Transitions and failure results: `submitForReview` fails on any input whose state is not
+`proposal`; `approveForMerge` fails on a non-`review` state or an unapproved review status;
+`rejectTranslation` fails on a non-`review` state; `publishTranslation` fails on a non-`merge`
+state, an unapproved review status, or failed preservation. Rejection sets `reviewStatus`
+to `'rejected'` while retaining the `review` state (no transition out of `review`).
+
+Tested versus source-observed behavior: the named conformance assertions exercise the
+full proposal-review-merge-publication flow, unapproved publication refusal,
+approval-status retention on publication, proposal/merge guards, rejection setting
+`rejected` while retaining `review`, invitation messages, and preservation validation.
+Source-observed behavior also includes the `getLifecycleStep` strings, the
+`validateProposal` and `validatePublication` guards, and the audit-function handling
+described in the guidedonboarding trace. These tests confirm the transitions and guard
+conditions but do not cover retry or cancellation semantics.
+
+Limits of retry or cancellation evidence: repeated retries of the same transition,
+cancellation, and compensation operations are not modelled or tested; the in-memory model
+has no defined retry limits or cancellation mechanism.
+
+### Unsupported claims
+
+Persistence, concurrency, deployment, UI behaviour, and any listener/browser/journey
+interactions are unknown for this trace. The source and cited conformance assertions do
+not establish those behaviours.
+
 ## Unresolved inputs and next tracing steps
 
 The historical review covered **582 sites across 15 consumers**. Only **505
