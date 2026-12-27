@@ -231,6 +231,43 @@ The audit outcomes above come from source inspection. These observations
 do not establish persistence, real content, translation submission, browser
 behavior, retries, cancellation, concurrency or deployment.
 
+## UIF-1766 — Document HTTP delivery accounting in the state-machine ledger
+
+**Trace ID:** `anqr-httpdeliveryaccounting-v1`. This is a
+documentation-defined stable identifier for this trace at pinned revision
+`b49aac313aefe4de7708e268d25298bc3406e4f5`; it is not a runtime identifier
+or a claim about stability in other revisions.
+
+### Exact source and test references
+
+- `processDeliveryRequest` — `src/capabilities/distribution/httpapidelivery.ts:250-264`.
+- `auditRequest` — `src/capabilities/distribution/httpapidelivery.ts:153-159`.
+- `deliverPayload` — `src/capabilities/distribution/httpapidelivery.ts:173-211`.
+- `checkContractAlignment` — `src/capabilities/distribution/httpapidelivery.ts:163-169`.
+- `validatePayload` — `src/capabilities/distribution/httpapidelivery.ts:90-149`.
+- `httpapideliveryauditmodel`, `httpapideliverycontracts`,
+  `httpapideliveryreadinessmodel` and
+  `HTTP finite measurement guard keeps rejected request audit semantics` —
+  `tests/conformance/distribution/httpapidelivery.conformance.test.ts:5-28`,
+  `tests/conformance/distribution/httpapidelivery.conformance.test.ts:46-63`,
+  `tests/conformance/distribution/httpapidelivery.conformance.test.ts:121-135`.
+
+### Observed trace
+
+`processDeliveryRequest` calls `auditRequest` first (source order), which
+returns a new state with `requestCount` incremented by one and no payload
+retained; the counter increment therefore precedes the contract check and
+payload validation in `deliverPayload`. A refusal — contract misalignment
+(`CONTRACT_DRIFT`) or a payload validation error (`CLIENT_ERROR`) — returns
+a failed response while `newState` still records the audited request count.
+The path to successful delivery requires aligned contract and a valid payload,
+then returns a success response with an artefact. `auditRequest` returns
+updated in-memory state and does not emit a separate audit record. The
+rejection case `HTTP finite measurement guard keeps rejected request audit
+semantics` cites the observed refusal count (`newState.requestCount` is `1`
+for a refused response). The finite-measurement validation cases call
+`validatePayload` directly and supply no evidence about counter timing.
+
 ## Unresolved inputs and next tracing steps
 
 The historical review covered **582 sites across 15 consumers**. Only **505
