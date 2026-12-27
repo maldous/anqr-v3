@@ -164,38 +164,27 @@ state in `review`. `publishTranslation` requires the `merge` state and an `appro
 `reviewStatus`, validates placeholder and link preservation through `validatePreservation`,
 and returns a new record in `publication` state with `publishedAt`.
 
-Approval guards: `approveForMerge` fails when the state is neither `review` nor when
-`reviewStatus` is not `approved`; `publishTranslation` fails when the state is neither
-`merge` nor when `reviewStatus` is not `approved`, or when preservation validation reports
-missing or altered tokens. One-read approval evidence: the conformance assertion
-`publication retains the approved review status it checked` verifies that `publishTranslation`
-reads the review status once (via a getter counting reads) and retains the approved
-status it checked on success.
+### Guards and observable results
 
-Placeholder and link preservation: `validatePreservation` checks that every token in
-`PLACEHOLDER_TOKENS` (`{{username}}`, `{{date}}`, `{{count}}`) and in
-`LINK_SYNTAX_TOKENS` (`[link](url)`, `<a href="url">`, `[[wiki.link]]`) appears in
-the content surrounded by non-alphanumeric boundaries. Missing or altered tokens cause
-`publishTranslation` to fail with error `failed preservation validation`.
+Each failed transition returns `success: false` and an error. Submission requires
+a proposal. Rejection requires review and leaves the translation in review with
+`reviewStatus` set to `rejected`. Merge requires review and approved status.
+Publication requires merge, approved status and valid tokens. The model does
+not supply a transition that grants approval.
 
-Transitions and failure results: `submitForReview` fails on any input whose state is not
-`proposal`; `approveForMerge` fails on a non-`review` state or an unapproved review status;
-`rejectTranslation` fails on a non-`review` state; `publishTranslation` fails on a non-`merge`
-state, an unapproved review status, or failed preservation. Rejection sets `reviewStatus`
-to `'rejected'` while retaining the `review` state (no transition out of `review`).
+In the publication test at lines 22–36, the getter returns `approved` on the
+first read and `rejected` thereafter. The test checks that publication succeeds
+and retains `approved`. It does not assert a getter call count. The source saves
+the checked value and writes it after spreading the input record, so copying
+the record cannot replace the decision with a later value.
 
-Tested versus source-observed behavior: the named conformance assertions exercise the
-full proposal-review-merge-publication flow, unapproved publication refusal,
-approval-status retention on publication, proposal/merge guards, rejection setting
-`rejected` while retaining `review`, invitation messages, and preservation validation.
-Source-observed behavior also includes the `getLifecycleStep` strings, the
-`validateProposal` and `validatePublication` guards, and the audit-function handling
-described in the guidedonboarding trace. These tests confirm the transitions and guard
-conditions but do not cover retry or cancellation semantics.
-
-Limits of retry or cancellation evidence: repeated retries of the same transition,
-cancellation, and compensation operations are not modelled or tested; the in-memory model
-has no defined retry limits or cancellation mechanism.
+`validatePreservation` checks the first occurrence of each placeholder and
+link token. Each side must be a string boundary or a character outside the
+ASCII letters and digits. A missing token or an invalid boundary prevents
+publication. The conformance tests exercise the lifecycle, refusal of
+unapproved publication, preservation and retention of the checked status.
+The precise first-occurrence rule follows from the implementation. Neither
+the model nor these tests establish retries, cancellation or compensation.
 
 ### Unsupported claims
 
