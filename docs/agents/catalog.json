@@ -5,7 +5,12 @@
   "policy": "2.1.0",
   "boundary": "Use the pinned project toolchain and contract checks. Keep product evidence separate from runtime readiness.",
   "guides": {
+    "repository-instructions": "AGENTS.md",
+    "readme": "README.md",
     "documentation-map": "docs/documentation-map.md",
-    "agent-capabilities": "docs/agent-capabilities.md"
+    "agent-capabilities": "docs/agent-capabilities.md",
+    "toolchain": "docs/toolchain.md",
+    "source-selection": "docs/source-selection.md",
+    "archive-provenance": "docs/archive/README.md"
   }
 }
