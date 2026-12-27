@@ -77,6 +77,47 @@ experience, localisation and trust describe in-process contracts or conformance
 models. They do not establish a listener, browser/camera journey, provider,
 deployment, retry service, or observed production transition.
 
+## UIF-1721 — Guided onboarding dismissal and audit outcomes
+
+**Trace ID:** `anqr-guidedonboarding-dismissal-audit-v1`. This is a
+documentation-defined stable identifier for this trace at pinned revision
+`1952cac46e56ed0f5aca2d42b66b92f0dd484008`; it is not a runtime identifier
+or a claim about stability in other revisions.
+
+### Exact source and test references
+
+- `AuditFunction` — `src/capabilities/experience/guidedonboarding.ts:43`.
+- `createInitialOnboardingState` — `src/capabilities/experience/guidedonboarding.ts:83-100`.
+- `validateOnboardingState` — `src/capabilities/experience/guidedonboarding.ts:110-152`.
+- `dismissOnboarding` — `src/capabilities/experience/guidedonboarding.ts:161-200`.
+- `isOnboardingDismissed` — `src/capabilities/experience/guidedonboarding.ts:299-301`.
+- `guidedonboardingstatemodel` conformance assertion —
+  `tests/conformance/experience/guidedonboarding.conformance.test.ts:22-36`.
+- `guidedonboardingvalidation` conformance assertion —
+  `tests/conformance/experience/guidedonboarding.conformance.test.ts:55-75`.
+
+### Observed trace
+
+`createInitialOnboardingState` returns a state with `dismissed: false` and a
+default artefact. `dismissOnboarding` first validates that state. A validation
+failure returns `DISMISSAL_FAILED` with the validation message. It then invokes
+the supplied audit function; an audit exception or `{ ok: false }` returns
+`DISMISSAL_FAILED` with `Audit check failed; dismissal was not applied.`. A
+passing audit returns a new state with `dismissed: true`; it does not mutate the
+input object.
+
+Calling `dismissOnboarding` for an already-dismissed state still follows the
+same validation and audit path and returns `dismissed: true` on success. The
+two named conformance tests assert successful initial-state dismissal and a
+successful validated dismissal. They do not exercise audit failure or repeated
+dismissal.
+
+### Unsupported claims
+
+Persistence, concurrency, deployment, and UI behaviour are **unknown** for
+this trace. The source and the cited conformance assertions do not establish
+any of those behaviours.
+
 ## Unresolved inputs and next tracing steps
 
 The historical review covered **582 sites across 15 consumers**. Only **505
