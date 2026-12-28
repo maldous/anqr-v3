@@ -268,6 +268,31 @@ semantics` cites the observed refusal count (`newState.requestCount` is `1`
 for a refused response). The finite-measurement validation cases call
 `validatePayload` directly and supply no evidence about counter timing.
 
+## UIF-1769 — Scan-safety validation and audit decisions
+
+**Trace ID:** `anqr-scansafetyvalidation-audit-v1`. Pinned revision `483498a89743ce0636cd4c13f27fb0e3058c7471` (develop); not a runtime identifier.
+
+### Source and test references
+
+- In-memory validation: `validateScannedArtifact` in `src/capabilities/analysis/scansafetyvalidation.ts` (lines 231–299).
+- Audit injection: `validateWithAudit(artifact, audit)` in `src/capabilities/analysis/scansafetyvalidation.ts` (lines 305–350); the injected `audit` callback is invoked after base validation succeeds.
+- Checked-in tests exercising core behavior: `tests/conformance/analysis/scansafetyvalidation.conformance.test.ts` (contracts lines 5–39, errormodel 41–81, proof 83–111, UI semantics 113–169, surface validation 171–237).
+
+### Observed trace
+
+`validateScannedArtifact` runs first: it decodes via `_executeDecode`, then evaluates `quiet_zone`/`contrast` with `_evaluateMeasurement`. On success it returns `{success:true, validity:'valid', recoveredData:decoded, confidence:_deriveConfidence}`. On first failing measurement it returns `{success:false, validity:'invalid', error:ValidationError, diagnostics}` with `passed:false`.
+
+`validateWithAudit` wraps this: it takes the base result from `validateScannedArtifact` and calls the injected `audit(artifact) => AuditOutcome`. The audit **runs after** base validation passes. Outcomes:
+- `audit` returns `{ allow: true }` → audit allows; result = base result unchanged (**allowed**).
+- `audit` returns `{ allow: false, reason: string }` → audit denies; result = invalid with the denial reason (**denied**).
+- `audit` throws → caught as exception; result = invalid with observed `audit raised an exception` (**exception**).
+
+Tests cover the allowed path (good data → audit passes) and denied path (bad data + audit rejects). Behavior inferred from source but not yet tested: retry/cancel/persistence/UI effects, and whether the audit mutates the input record.
+
+### Unsupported claims
+
+Persistence, concurrency, deployment, browser/journey interaction, and the audit function's side effects are unknown. The audit contract is defined in `validateWithAudit` (lines 305–350) and is asserted only via conformance tests.
+
 ## Unresolved inputs and next tracing steps
 
 The historical review covered **582 sites across 15 consumers**. Only **505
