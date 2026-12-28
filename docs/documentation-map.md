@@ -15,6 +15,7 @@ document itself for its full contract.
 | Capability modules and tests | [capability index](reference/capability-index.md) |
 | Consumer interface models | [reference directory](reference/) |
 | Offline reputation assessment | [assessment contract](contracts/reputation-assessment.md) |
+| HTTP and MCP capability model | [delivery models](reference/delivery-models.md) |
 
 ## Current boundaries
 
