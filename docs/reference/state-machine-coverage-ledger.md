@@ -293,6 +293,53 @@ Tests cover the allowed path (good data → audit passes) and denied path (bad d
 
 Persistence, concurrency, deployment, browser/journey interaction, and the audit function's side effects are unknown. The audit contract is defined in `validateWithAudit` (lines 305–350) and is asserted only via conformance tests.
 
+## UIF-1773 — Trace ANQR shareable representation serialization and parsing
+
+**Trace ID:** `anqr-shareablerepresentation-serialization-v1`. This is a
+documentation-defined stable identifier for this trace at current develop;
+it is not a runtime identifier.
+
+### Exact source and test references
+
+- `toShareableArtefact` — `src/capabilities/distribution/shareablerepresentation.ts:141-147`.
+- `serializeShareRepresentation` — `src/capabilities/distribution/shareablerepresentation.ts:155-157`.
+- `isShareableArtefact`, `isOptionGroup` and `isRecord` — `src/capabilities/distribution/shareablerepresentation.ts:162-188`.
+- `parseShareRepresentation` — `src/capabilities/distribution/shareablerepresentation.ts:194-218`.
+- `roundTripShareRepresentation` — `src/capabilities/distribution/shareablerepresentation.ts:226-233`.
+- Default artefact constants — `src/capabilities/distribution/shareablerepresentation.ts:55-62`.
+- Conformance tests: `shareablerepresentationerrormodel`,
+  `shareablerepresentationstatemodel`, `shareablerepresentationvalidation`,
+  `share boundaries discard top-level producer metadata`,
+  `artefact creation retains all producer references until sharing`,
+  `share parser rejects malformed option groups and object fields`,
+  `share parser does not expose malformed input in errors` —
+  `tests/conformance/distribution/shareablerepresentation.conformance.test.ts:46-278`.
+
+### Observed trace
+
+`toShareableArtefact` projects an `Artefact` down to a
+`ShareableArtefact` with only `payload`, `options` and `embedOptions`;
+identity, session and account are discarded. `serializeShareRepresentation`
+serializes that projection with `JSON.stringify`. Successful
+`parseShareRepresentation` accepts valid JSON conforming to the
+`ShareableArtefact` schema and returns the parsed artefact with the same
+three fields; malformed input yields `PARSE_FAILED`, a valid JSON with an
+invalid structure yields `INVALID_STRUCTURE`, and both failures return
+`defaultArtefact: DEFAULT_SHAREABLE_ARTEFACT` (payload
+`default-share-payload`, no option groups, empty embed options). The
+convenience wrapper `roundTripShareRepresentation` throws when parsing
+fails.
+
+Conformance assertions (tests) pin the error codes, default artefact
+equality and non-echoing of malformed input; the source defines the exact
+messages, the default artefact constant and the projection/parse rules.
+
+### Unsupported claims
+
+Persistence, concurrency, deployment, transport, retries, cancellation,
+compensation and UI behaviour are unknown for this trace; the source and the
+cited conformance assertions do not establish those behaviours.
+
 ## Unresolved inputs and next tracing steps
 
 The historical review covered **582 sites across 15 consumers**. Only **505
