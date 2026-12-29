@@ -275,6 +275,30 @@ test("localisedstaticcontentuisemantics", () => {
   }
 });
 
+test("the static content workflow initializes English pages for rendering and fallback", () => {
+  const { state, completeness } = capability.exerciseLocalisedStaticContentWorkflow();
+
+  const englishHome = capability.renderPage(state, "en", capability.PAGE_TYPE_HOME);
+  assert.ok(englishHome.success);
+  assert.strictEqual(englishHome.page.title, "Home Page");
+  assert.strictEqual(englishHome.localeCode, "en");
+  assert.strictEqual(englishHome.gap, undefined);
+
+  const spanishAbout = capability.renderPage(state, "es", capability.PAGE_TYPE_ABOUT);
+  assert.ok(spanishAbout.success);
+  assert.strictEqual(spanishAbout.page.title, "About Us");
+  assert.strictEqual(spanishAbout.localeCode, "en");
+  assert.deepStrictEqual(spanishAbout.gap, {
+    localeCode: "es",
+    pageType: capability.PAGE_TYPE_ABOUT,
+    fallbackLocale: "en",
+    reported: true,
+  });
+
+  assert.ok(completeness.success);
+  assert.deepStrictEqual(completeness.renderFailures, []);
+});
+
 test("localisedstaticcontentvalidation", () => {
   const state = capability.createStaticContentState("en", {
     en: buildLocaleWithKnownPages("en", "EN"),

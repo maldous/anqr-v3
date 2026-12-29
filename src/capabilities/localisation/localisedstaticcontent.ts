@@ -633,8 +633,6 @@ export function exerciseLocalisedStaticContentWorkflow(): {
   readonly retrievedPage: PageResult;
   readonly completeness: ContentCompletenessResult;
 } {
-  let state = createStaticContentState('en');
-
   const enSections = [
     createSection('Introduction', ['This is the introduction paragraph.'], ['First bullet point', 'Second bullet point']),
     createSection('Details', ['Detailed information goes here.'], []),
@@ -692,7 +690,7 @@ export function exerciseLocalisedStaticContentWorkflow(): {
     navigation: enNavigation,
     contact: enContact,
   });
-  state = addLocale(state, enLocale);
+  const initialState = createStaticContentState('en', { en: enLocale });
 
   const esSections = [
     createSection('Introducción', ['Este es el párrafo de introducción.'], ['Primer punto de lista', 'Segundo punto de lista']),
@@ -709,7 +707,7 @@ export function exerciseLocalisedStaticContentWorkflow(): {
   );
 
   const esLocale = createLocaleContent('es', { home: esPage });
-  state = addLocale(state, esLocale);
+  const state = addLocale(initialState, esLocale);
 
   const retrievedPage = getPage(state, 'es', 'home');
 
