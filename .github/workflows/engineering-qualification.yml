@@ -1,0 +1,40 @@
+name: ANQR engineering qualification
+
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  engineering-qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the revision under test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.16.0"
+          package-manager-cache: false
+      - name: Verify revision and pinned tools
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(node --version)" = "v$(cat .node-version)"
+          test "npm@$(npm --version)" = "$(node -p 'require("./package.json").packageManager')"
+      - name: Install locked development dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check TypeScript
+        run: npm run typecheck
+      - name: Test source and packages
+        run: npm test
+      - name: Check capability contracts
+        run: npm run test:conformance
+      - name: Verify the dependency-free test entry point
+        run: node --test tests/anqr-route.test.mjs
