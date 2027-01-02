@@ -28,6 +28,12 @@ export type NegotiationOutcome = NegotiationSuccess | NegotiationFailure;
  * 3. browser language list via aliasMap
  * 4. source language
  *
+ * Browser language tags are checked in list order using exact own keys of
+ * aliasMap (Object.hasOwn). Unknown tags are skipped. The first matching
+ * alias wins and yields a successful 'alias' outcome. If no browser tag
+ * matches an alias key, the function falls through to the source locale
+ * and returns a successful 'source' outcome.
+ *
  * If an explicit or stored request is present but not a supported locale,
  * the function resolves to the sourceLocale and returns a failure outcome
  * reporting the problem.
