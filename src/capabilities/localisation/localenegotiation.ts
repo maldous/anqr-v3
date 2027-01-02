@@ -37,6 +37,16 @@ export type NegotiationOutcome = NegotiationSuccess | NegotiationFailure;
  * If an explicit or stored request is present but not a supported locale,
  * the function resolves to the sourceLocale and returns a failure outcome
  * reporting the problem.
+ *
+ * - An explicit request that is present but unsupported (i.e., not a
+ *   recognized locale) produces a failure with reason ``'unsupported'``
+ *   and the original value. If the request is empty or contains only
+ *   whitespace, the reason is ``'malformed'``.
+ * - A stored preference that is present but unsupported follows the same
+ *   rule: ``'malformed'`` for empty/whitespace, otherwise ``'unsupported'``.
+ * - Crucially, a rejected explicit request stops processing before the
+ *   function checks stored preference or browser aliases; the stored
+ *   preference and alias lookup are skipped entirely.
  */
 export function negotiateLocale(
   explicitRequest?: string,
